@@ -140,7 +140,7 @@ class GravaRespostaPlugin extends Model
         $mensagem_erro['ERRO-PLUGIN'] = $INFO_ID;
 
         echo "<pre>";
-        print_r($mensagem_erro); // Corrigido de print() para print_r() para exibir a array corretamente
+        print_r($mensagem_erro); //print_r() para exibir a array corretamente
         echo "</pre>";
 
         $caminho_log = "./meu_log_de_erros.log";
