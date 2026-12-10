@@ -243,18 +243,52 @@ class Arquivos
 		$GtransacaoSuceso = [];
 		$sucessTruegravaTransacao = [];
 		$inicio = microtime(true);
+		$contador = 0;
+
+		echo "Memória inicial: " .
+			round(memory_get_usage(true) / 1024 / 1024, 2) . " MB\n";
 
 		foreach ($dados_filtrados as $r) {
+
+		$contador++;
 
 			$cod = $r['codcns'];
 
 			if (!empty($r['resultado'])) {
 
-				$values = $r['resultado']; //  pega o objeto inteiro
+			$values = $r['resultado'];
 
-				$camposAquisicao = $values->campo_aquisicao ?? null;
-				$jsonResposta    = $values->resposta_json ?? null;
+			$camposAquisicao = null;
+			$jsonResposta = null;
 
+			if (is_object($values)) {
+				$camposAquisicao = isset($values->campo_aquisicao)
+					? $values->campo_aquisicao
+					: null;
+
+				$jsonResposta = isset($values->resposta_json)
+					? $values->resposta_json
+					: null;
+
+			} elseif (is_array($values)) {
+
+				$camposAquisicao = isset($values['campo_aquisicao'])
+					? $values['campo_aquisicao']
+					: null;
+
+				$jsonResposta = isset($values['resposta_json'])
+					? $values['resposta_json']
+					: null;
+			}
+
+			if (
+				$camposAquisicao === null ||
+				trim((string) $camposAquisicao) === '' ||
+				$jsonResposta === null ||
+				$jsonResposta === ''
+			) {
+				continue;
+			}
 
 				$transacoes[] = [
 					'processo_id' => $r['processo_id'],
@@ -357,6 +391,19 @@ class Arquivos
 			}
 		}
 
+		 if ($contador % 100 == 0 || $contador == count($dados_filtrados)) {
+
+        echo "\nRegistros: " . $contador;
+
+        echo " | Memória atual: " .
+            round(memory_get_usage(true) / 1024 / 1024, 2) . " MB";
+
+        echo " | Memória real: " .
+            round(memory_get_usage(false) / 1024 / 1024, 2) . " MB";
+
+        echo " | Pico: " .
+            round(memory_get_peak_usage(true) / 1024 / 1024, 2) . " MB\n";
+    }
 		
 		echo "<pre>";
 
@@ -1113,9 +1160,6 @@ class Arquivos
 
 		foreach ($dados as $key => $die_process) {
 
-			echo  "<pre>";
-			echo  "MEU STATUS 12";
-			print_r($die_process['qta_processar_status']);
 
 			if ($die_process['qta_processar_status'] > 0) {
 				$idBusca = $die_process['processo_id'];

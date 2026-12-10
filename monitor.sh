@@ -8,8 +8,8 @@ PHP="/usr/bin/php"
 ARQUIVO_LOG_MONITOR="/home/proscore/progestor_cli_php/cron_monitor.out"
 ARQUIVO_ALERTA="/home/proscore/progestor_cli_php/mail_notification.php"
 
-# Limite máximo por arquivo de log: 50 MB (52428800 bytes)
-MAX_LOG_SIZE=52428800
+# Limite máximo por arquivo de log: 3 GB (3221225472 bytes)
+MAX_LOG_SIZE=$((3 * 1024 * 1024 * 1024))
 
 # ============================================================
 # FUNÇÕES AUXILIARES
