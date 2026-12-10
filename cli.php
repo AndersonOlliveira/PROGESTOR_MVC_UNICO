@@ -22,7 +22,7 @@ Env::load(__DIR__);
 $app = new AppProcessor();
 
 $id = null;
-$quantidade = 1200;
+$quantidade = 1000;
 
 $tempoEspera = 60;
 
@@ -39,7 +39,7 @@ register_shutdown_function(function () {
         echo "[" . date('H:i:s') . "] " . $mensagem;
 
 
-        $manipulador = new AppManipularError(__DIR__ . '/../error/error_iniciar.txt');
+        $manipulador = new AppManipularError(__DIR__ . '/error/error_iniciar.txt');
         $manipulador->manipuladorDeErros($error['type'], $error['message'], $error['file'], $error['line']);
 
         $destinatario = $_ENV['SMTP_DESTINATION'] ?? getenv('SMTP_DESTINATION') ?? null;
@@ -69,7 +69,7 @@ while (true) {
 
         echo "[" . date('H:i:s') . "] ERRO: {$e->getMessage()}\n";
 
-        $manipulador = new AppManipularError(__DIR__ . '/../error/error_iniciar.txt');
+        $manipulador = new AppManipularError(__DIR__ . '/error/error_iniciar.txt');
 
         $assunto = $_ENV['SMTP_SUBJECT'] ?? getenv('SMTP_SUBJECT') ?? 'Erro na execução script Progestor';
 

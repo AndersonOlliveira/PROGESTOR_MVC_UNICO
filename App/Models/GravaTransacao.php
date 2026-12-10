@@ -7,6 +7,8 @@ use Core\Model;
 use Core\Logs;
 use PDOException;
 use Core\Functions;
+use App\Models\process as ModelsProcess;
+// use Core\Model\process;
 use Core\AppManipularError;
 
 
@@ -16,30 +18,23 @@ class GravaTransacao extends Model
 
 	protected $funciton;
 	protected $manipulador;
+	protected $process;
 	##[Override]
 	public function __construct()
 	{
 		parent::__construct();
 
 		$this->funciton = new Functions();
+		$this->process = new ModelsProcess();
 
 		$this->manipulador = new AppManipularError(
-			__DIR__ . '/../../error/error_insert.txt'
+			__DIR__ . '../error/error_insert.txt'
 		);
 	}
 
 	public function execute($processoId, $campoAquisicao, $status = 0, $sucesso = true, $resposta = null, $respostaJson = null)
 	{
-
-
-		echo "<pre>";
-		print_R($campoAquisicao);
-
-		ini_set('memory_limit', '1024M');
-
-
-
-
+		
 		$sql = "INSERT INTO progestor.log_transacao (
 				id_processo, campo_aquisicao, status, sucesso, resposta, resposta_json)
 				VALUES (?, ?, ?, ?, ?, ?) RETURNING id_processo;";
@@ -59,8 +54,7 @@ class GravaTransacao extends Model
 		try {
 			$result->execute($dados);
 			$idFake = $result->fetchColumn();
-			// echo ' Minha  quantidade inseriada' .	$idFake . "\n";
-
+			
 			return $idFake;
 		} catch (PDOException $e) {
 			$this->manipulador->manipuladorDeErros(
@@ -72,24 +66,10 @@ class GravaTransacao extends Model
 			echo "ERRO AO INSERIR: " . $e->getMessage() . "\n";
 			print_r($dados);
 		}
-		// print_r($dados);
 
-
-
-
-
-		// echo "O banco aceitou o INSERT. ID gerado (não será salvo): $idFake\n";
-
-		// $this->db->rollBack();
-
-
-
-
-		// echo "<pre>";
-		// echo "Meu ultimo id " . $this->db->lastInsertId();
 	}
 	public function insertBatch(array $registros)
-{
+	{
     if (empty($registros)) {
         return false;
     }

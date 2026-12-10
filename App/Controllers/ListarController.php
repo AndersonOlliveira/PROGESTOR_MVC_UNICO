@@ -73,21 +73,12 @@ class ListarController extends Controller
     public function listar($idProcesso = null, $qtLimit = null)
     {
 
-        echo "<pre>";
-        print_R('ESTOU CHEGANDO AQUI NO CONTROLLER!!!');
-        print_R($idProcesso);
-
+     
         $result_idProcess = [];
         $return = $this->utilis_pgadmin;
         $returns = $return->list_processo($idProcesso, $qtLimit);
 
         $re = $this->utils->get_dados_id($returns);
-
-        // echo "<pre>";
-        // print_R('ESTOU CHEGANDO AQUI NO CONTROLLER!!!');
-        // print_R($returns);
-
-        // die();
 
         $return_valores = $return->count_new_quantidade();
 
@@ -98,13 +89,20 @@ class ListarController extends Controller
         $push_dados_process_die = $return->get_info_status_process();
 
 
+
+        if ($push_dados_process_die === null) {
+            error_log('get_info_status_process retornou NULL');
+        } else {
+            error_log('Retorno: ' . print_r($push_dados_process_die, true));
+        }
+
+        if (!empty($push_dados_process_die)) {
+            $this->utils->treat_dados_die($push_dados_process_die);
+        }
         if (isset($pegar_dados_parados)) {
             $this->utils->get_dados_id($pegar_dados_parados);
         }
 
-        if (isset($push_dados_process_die) && $push_dados_process_die) {
-            $this->utils->treat_dados_die($push_dados_process_die);
-        }
 
         ///pegos dentro da collection de paralizar
         $jobs_parados = $this->utilss->get_data_paralizar();
@@ -113,14 +111,14 @@ class ListarController extends Controller
             $retorno_processo = $this->utils->process_paralisar($jobs_parados, $qtLimit);
         }
 
-        $pasta = $this->arquivos_json->env_json('path_arquivos_info');
+        // $pasta = $this->arquivos_json->env_json('path_arquivos_info');
 
-        if (isset($pasta)) {
-            //envio para a pasta de arquivos para processarl
-            $this->utils->open_json_dados($pasta);
-        }
+        // if (isset($pasta)) {
+        //     //envio para a pasta de arquivos para processarl
+        //     $this->utils->open_json_dados($pasta);
+        // }
 
-        echo "Minha pasta e: " . $pasta . "\n";
+        // echo "Minha pasta e: " . $pasta . "\n";
 
         if (isset($return_valores)) {
             $this->utils->contar_atualizar_valores($return_valores);
@@ -128,7 +126,7 @@ class ListarController extends Controller
 
         //finalizar jobs parados com o status 17 para gerarr o resultado 
         if (isset($dados_parar)) {
-            echo "chamei o parar";
+          
             $this->utils->process_finalizar_status_erros($dados_parar);
         }
         //vou percorrer para pegar o id e calcular o valorer correto;

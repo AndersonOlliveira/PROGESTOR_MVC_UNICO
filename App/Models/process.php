@@ -50,10 +50,11 @@ class process extends Model
 		    progestor.transacao t INNER JOIN 
 			progestor.processo p ON p.processo_id = t.id_processo 
 		WHERE 
-		--revovmento o 3 pois ele já e o resultado final, quando faz a busca dento do mongo ele não acha os dados e gera uma demora para concluir os dados
 			t.status in (12) AND 
 			p.finalizado = false AND
-			p.error = false";
+			p.error = false
+			AND 
+			t.campo_aquisicao is not null";
 
 		try {
 
@@ -232,7 +233,7 @@ class process extends Model
 	public function list_processo_modulo($idProcesso, $qtLimit)
 	{
 
-		$this->funciton->logInfo(date('Y-m-d H:i:s') . " - Iniciando Pesquisa modulo com x linhas : {$qtLimit} \n");
+		// $this->funciton->logInfo(date('Y-m-d H:i:s') . " - Iniciando Pesquisa modulo com x linhas : {$qtLimit} \n");
 
 
 		$sql = "SELECT 
@@ -291,7 +292,7 @@ class process extends Model
 	public function count_new_quantidade_OLD($idProcesso, $qtLimit)
 	{
 
-		$this->funciton->logInfo(date('Y-m-d H:i:s') . " - Iniciando Pesquisa modulo com x linhas : {$qtLimit} \n");
+		// $this->funciton->logInfo(date('Y-m-d H:i:s') . " - Iniciando Pesquisa modulo com x linhas : {$qtLimit} \n");
 
 
 
@@ -351,9 +352,9 @@ class process extends Model
 	public function push_value_modulo($rede, $codConsulta, $dataInicio, $dataFim, $qtLimit)
 	{
 
-		$this->funciton->logInfo(date('Y-m-d H:i:s') . " - Iniciando Pesquisa modulo com x linhas : {$qtLimit} \n");
+		// $this->funciton->logInfo(date('Y-m-d H:i:s') . " - Iniciando Pesquisa modulo com x linhas : {$qtLimit} \n");
 
-		// (4061, 266982, '2025-12-03 00:00:00','2025-12-03 23:59:59');";
+		
 		$sql = "
 		SELECT * 
 		FROM
@@ -1447,7 +1448,7 @@ HAVING
 		];
 	}
 
-	public  function list_transation($id)
+	public function list_transation($id)
 	{
 		$erros = [];
 
