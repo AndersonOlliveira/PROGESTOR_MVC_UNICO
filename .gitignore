@@ -6,3 +6,4 @@
 serverss_.log
 error
 vendor
+*.out
